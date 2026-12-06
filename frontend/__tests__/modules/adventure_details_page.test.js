@@ -20,18 +20,8 @@ jest.dontMock("fs");
 jest.spyOn(window, "alert").mockImplementation(() => { });
 
 describe("Adventure Detail Page Tests", function () {
-  const { reload } = window.location;
-  beforeAll(() => {
-    Object.defineProperty(window, "location", {
-      writable: true,
-      value: { reload: jest.fn() },
-    });
-  });
-
-  afterAll(() => {
-    window.location.reload = reload;
-  });
-
+  // jsdom 26 (Jest 30) makes window.location non-configurable, so reload() can't be mocked.
+  // Its reload() is a no-op that only logs "Not implemented: navigation".
   beforeEach(() => {
     fetch.resetMocks();
     document.documentElement.innerHTML = html.toString();
@@ -246,7 +236,10 @@ describe("Adventure Detail Page Tests", function () {
 
     captureFormSubmit(adventure);
 
-    document.getElementById("myForm").submit();
+    // jsdom 26 follows the spec: form.submit() no longer fires a "submit" event.
+    document
+      .getElementById("myForm")
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
     // Test if fetch was called
     expect(fetch).toHaveBeenCalledTimes(1);

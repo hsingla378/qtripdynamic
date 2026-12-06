@@ -1,1 +1,1 @@
-module.exports = { reporters: ["default", "jest-junit"] };
+module.exports = { testEnvironment: "jsdom", reporters: ["default", "jest-junit"] };
